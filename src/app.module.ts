@@ -6,7 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: process.env.NODE_ENV === 'production' ? '.env' : '.env.local'
+      envFilePath: process.env.NODE_ENV === 'production' ? undefined  : '.env.local'
     }),
 
     TypeOrmModule.forRoot({
