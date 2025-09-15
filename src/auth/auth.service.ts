@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/user/model/user';
 import { Repository } from 'typeorm';
@@ -6,16 +6,42 @@ import { CreateUserDto } from './dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
 import { IAuthService } from './interface/iauth.service';
 import { LoginDTO } from './dto/login.dto';
+import { JwtService } from '@nestjs/jwt';
+import { first } from 'rxjs';
 
 @Injectable()
 export class AuthService implements IAuthService {
   constructor(
       @InjectRepository(User)
-      private userRespository: Repository<User>
+      private userRespository: Repository<User>,
+      private readonly _jwtService: JwtService,
     ){}
+    
 
-  login(loginDTO: LoginDTO): Promise<string> {
-    throw new Error('Method not implemented.');
+  async login(loginDTO: LoginDTO): Promise<string> {
+
+    const user =  await this.userRespository.findOne(
+      {where: {email: loginDTO.email}}
+    )
+
+    if(!user){
+      throw new BadRequestException('Invalid email.')
+    }
+
+    const isValidPassword = bcrypt.compare(user.passwordHashed, loginDTO.password)
+
+    if(!isValidPassword){
+      throw new BadRequestException('Invalid password.')
+    }
+
+    const payload = {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      role: user.role,
+    }
+
+    return this._jwtService.sign(payload);
   }
   
   async register(createUserDto: CreateUserDto): Promise<User>{
