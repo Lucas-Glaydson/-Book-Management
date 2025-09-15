@@ -55,8 +55,8 @@ docker compose --env-file .env.local up -d
 ```env
 POSTGRES_PORT=5432
 POSTGRES_DB=books
-POSTGRES_HOSTNAME=myuser
-POSTGRES_USERNAME=bg
+POSTGRES_HOSTNAME=localhost
+POSTGRES_USERNAME=myuser
 POSTGRES_PASSWORD=mypassword
 ```
 
