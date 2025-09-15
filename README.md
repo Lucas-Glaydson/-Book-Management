@@ -29,6 +29,14 @@
 $ pnpm install
 ```
 
+## Run with Docker
+
+To start the project using Docker with a local `.env.local` file:
+
+```bash
+docker compose --env-file .env.local up -d
+```
+
 ## Compile and run the project
 
 ```bash
@@ -41,13 +49,10 @@ $ pnpm run start:dev
 # production mode
 $ pnpm run start:prod
 ```
-
-## Run with Docker
-
-To start the project using Docker with a local `.env.local` file:
+## See docs:
 
 ```bash
-docker compose --env-file .env.local up -d
+http://localhost:3000/docs
 ```
 
 ### Example of `.env.local`

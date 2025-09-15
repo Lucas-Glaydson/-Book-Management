@@ -1,26 +1,22 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { RedocModule, RedocOptions } from '@jozefazz/nestjs-redoc'; 
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Configuração da documentação OpenAPI
+  app.setGlobalPrefix('api')
+  
   const config = new DocumentBuilder()
     .setTitle('Books API')
     .setDescription('Books API to web development capstone.')
     .setVersion('1.0.0')
+    .addBearerAuth()
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
+  const documentFactory = () => SwaggerModule.createDocument(app, config)
 
-  // Configura Redoc
-  const redocOptions: RedocOptions = {
-    theme: { colors: { primary: { main: '#350069ff' } } }
-  };
-
-  await RedocModule.setup('/docs', app, document, redocOptions);
+  SwaggerModule.setup('docs', app, documentFactory);
 
   await app.listen(process.env.PORT ?? 3000);
 

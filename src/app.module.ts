@@ -18,7 +18,8 @@ import { UserModule } from './user/user.module';
       username: process.env.POSTGRES_USERNAME,
       database: process.env.POSTGRES_DB,
       password: process.env.POSTGRES_PASSWORD,
-      autoLoadEntities: true
+      autoLoadEntities: true,
+      synchronize: true
     }),
 
     AuthModule,
