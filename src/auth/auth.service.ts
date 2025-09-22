@@ -7,7 +7,6 @@ import * as bcrypt from 'bcrypt';
 import { IAuthService } from './interface/iauth.service';
 import { LoginDTO } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
-import { first } from 'rxjs';
 
 @Injectable()
 export class AuthService implements IAuthService {
@@ -28,7 +27,7 @@ export class AuthService implements IAuthService {
       throw new BadRequestException('Invalid email.')
     }
 
-    const isValidPassword = bcrypt.compare(user.passwordHashed, loginDTO.password)
+    const isValidPassword = await bcrypt.compare(loginDTO.password, user.passwordHashed)
 
     if(!isValidPassword){
       throw new BadRequestException('Invalid password.')
