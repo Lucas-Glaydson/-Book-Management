@@ -4,5 +4,5 @@ import { LoginDTO } from "../dto/login.dto"
 
 export interface IAuthService{
   register(createUserDto: CreateUserDto): Promise<User>
-  login(loginDTO: LoginDTO): Promise<string>
+  login(loginDTO: LoginDTO): Promise<{access_token: string}>
 }

@@ -17,7 +17,7 @@ export class AuthService implements IAuthService {
     ){}
     
 
-  async login(loginDTO: LoginDTO): Promise<string> {
+  async login(loginDTO: LoginDTO): Promise<{access_token: string}> {
 
     const user =  await this.userRespository.findOne(
       {where: {email: loginDTO.email}}
@@ -40,7 +40,7 @@ export class AuthService implements IAuthService {
       role: user.role,
     }
 
-    return this._jwtService.sign(payload);
+    return {access_token: this._jwtService.sign(payload) } ;
   }
   
   async register(createUserDto: CreateUserDto): Promise<User>{
