@@ -88,7 +88,14 @@
     "modulePathIgnorePatterns": [
       "<rootDir>/.*\\.module\\.ts$",
       "<rootDir>/.*\\main\\.ts",
-      "<rootDir>/.*\\.dto\\.ts$"
+      "<rootDir>.*/dto/.*",
+      "<rootDir>.*/model/.*"
+    ],
+    "coveragePathIgnorePatterns": [
+      "/node_modules/",
+      "dto",
+      "model",
+      "enum"
     ]
   }
 }

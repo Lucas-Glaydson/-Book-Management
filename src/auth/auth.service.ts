@@ -13,7 +13,7 @@ export class AuthService implements IAuthService {
   constructor(
       @InjectRepository(User)
       private userRespository: Repository<User>,
-      private readonly _jwtService: JwtService,
+      private readonly _jwtService: JwtService
     ){}
     
 
