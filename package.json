@@ -87,7 +87,8 @@
     },
     "modulePathIgnorePatterns": [
       "<rootDir>/.*\\.module\\.ts$",
-      "<rootDir>/.*\\main\\.ts"
+      "<rootDir>/.*\\main\\.ts",
+      "<rootDir>/.*\\.dto\\.ts$"
     ]
   }
 }

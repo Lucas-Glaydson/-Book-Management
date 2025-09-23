@@ -16,11 +16,13 @@ jest.mock('bcrypt', () => ({
 
 describe('AuthService', () => {
   let service: AuthService;
+  
   let userRepository: {
     findOne: jest.Mock;
     create: jest.Mock;
     save: jest.Mock;
   };
+
   let jwtService: {
     sign: jest.Mock;
   };

@@ -1,22 +1,57 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserController } from '../user.controller';
 import { UserService } from '../user.service';
+import { GetUserDto } from '../dto/get-user.dto';
+import { UserRole } from '../enum/role.enum';
 
 describe('UserController', () => {
-  let controller: UserController;
+  let userController: UserController;
+  let userService: UserService
+
+  const mockUserService = {
+    getUserById: jest.fn(),
+    getUserByEmail: jest.fn(),
+    getAllUsers: jest.fn(),
+    deleteUserById: jest.fn(),
+    updateUserById: jest.fn()
+  }
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserController],
-      providers: [UserService],
+      providers: [{ provide: UserService, useValue: mockUserService}],
     }).compile();
 
-    controller = module.get<UserController>(UserController);
+    userController = module.get<UserController>(UserController);
+    userService = module.get<UserService>(UserService);
+
+    jest.clearAllMocks();
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
+  describe('test get user by id', () => {
+    it('should return user by id', async () => {
+      const id = "1";
+  
+      const expectedResult: GetUserDto = {
+        id: "1",
+        firstName: "Lucas",
+        lastName: 'Test',
+        email: "teste@example.com",
+        role: UserRole.USER,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+  
+      mockUserService.getUserById.mockResolvedValue(expectedResult);
+  
+      const result = await userController.getUserById(id);
+  
+      expect(userService.getUserById).toHaveBeenCalledTimes(1);
+      expect(userService.getUserById).toHaveBeenCalledWith(id);
+      expect(result).toEqual(expectedResult);
+    });
+  })
+
 });
 
 
