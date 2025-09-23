@@ -3,6 +3,7 @@ import { UserController } from '../user.controller';
 import { UserService } from '../user.service';
 import { GetUserDto } from '../dto/get-user.dto';
 import { UserRole } from '../enum/role.enum';
+import { PageDto } from '../dto/page.dto';
 
 describe('UserController', () => {
   let userController: UserController;
@@ -64,6 +65,48 @@ describe('UserController', () => {
       expect(result).toEqual(expectedResult);
     })
   })
+
+  describe('test if get all users', () => {
+    it('should return an user list', async () => {
+
+      const users = [expectedResult];
+      const total = users.length;
+
+      const pageDto: PageDto = { page: 1, limit: 10, setOrder: 'DESC' };
+
+      mockUserService.getAllUsers.mockResolvedValue({
+        data: users,
+        total,
+      });
+
+      const response = await userController.getAllUsers(pageDto);
+
+      expect(response).toEqual({
+        data: users,
+        total,
+      });
+    })
+
+    it('should return an user list without params', async () => {
+
+      const users = [expectedResult];
+      const total = users.length;
+
+
+      mockUserService.getAllUsers.mockResolvedValue({
+        data: users,
+        total,
+      });
+
+      const response = await userController.getAllUsers();
+
+      expect(response).toEqual({
+        data: users,
+        total,
+      });
+    })
+  })
+
 
   
 

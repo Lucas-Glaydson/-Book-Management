@@ -67,7 +67,13 @@ export class UserService implements IUserService {
   }
 
   async deleteUserById(id: string): Promise<string> {
-    throw new Error('Method not implemented.');
+    const result = await this.userRepository.delete(id);
+
+    if (result.affected === 0) {
+      throw new NotFoundException(`User with ID ${id} not found.`);
+    }
+
+    return `User with ID ${id} was successfully deleted`;
   }
 
   async updateUserById(id: string, dto: UpdateUserDto): Promise<GetUserDto> {

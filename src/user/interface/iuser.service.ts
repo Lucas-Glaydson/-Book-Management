@@ -1,4 +1,3 @@
-import { FindOptionsOrderValue } from "typeorm";
 import { GetUserDto } from "../dto/get-user.dto";
 import { UpdateUserDto } from "../dto/update-user.dto";
 import { PageDto } from "../dto/page.dto";

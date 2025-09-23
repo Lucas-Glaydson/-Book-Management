@@ -13,11 +13,13 @@ describe('UserService', () => {
   let userRepository: {
     findOne: jest.Mock;
     findAndCount: jest.Mock;
+    delete: jest.Mock;
   };
 
   const mockUserRepository = {
     findOne: jest.fn(),
     findAndCount: jest.fn(),
+    delete: jest.fn()
   };
 
   const id = "1";
@@ -140,6 +142,26 @@ describe('UserService', () => {
     });
   });
 
+  describe('delete an user by id', () => {
+    it('should delete an user by id', async () => {
+      const expectedMessage = `User with ID ${id} was successfully deleted`
+
+      userRepository.delete.mockResolvedValue(expectedMessage);
+
+      const response: string = await userService.deleteUserById(id);
+
+      expect(response).toEqual(expectedMessage);
+    });
+
+    it('should throw error if user is not found', async () => {
+      userRepository.delete.mockResolvedValue({ affected: 0 });
+
+      await expect(userService.deleteUserById(id)).rejects.toThrow(
+        new NotFoundException(`User with ID ${id} not found.`)
+      );
+    });
+  });
 
 
+  
 });
