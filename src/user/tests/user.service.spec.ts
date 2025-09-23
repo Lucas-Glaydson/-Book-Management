@@ -5,19 +5,24 @@ import { User } from '../model/user';
 import { GetUserDto } from '../dto/get-user.dto';
 import { UserRole } from '../enum/role.enum';
 import { NotFoundException } from '@nestjs/common';
+import { PageDto } from '../dto/page.dto';
 
 describe('UserService', () => {
   let userService: UserService;
 
   let userRepository: {
     findOne: jest.Mock;
+    findAndCount: jest.Mock;
   };
 
   const mockUserRepository = {
     findOne: jest.fn(),
+    findAndCount: jest.fn(),
   };
 
   const id = "1";
+  const email = "teste@example.com";
+
   const expectedUserResult: GetUserDto = {
     id: "1",
     firstName: "Lucas",
@@ -57,6 +62,84 @@ describe('UserService', () => {
         new NotFoundException(`User with id ${id} not found`)
       )
     });
+  });
 
-  })
+  describe('find an user by email', () => {
+    it('should return an user by email', async () => {
+
+      userRepository.findOne.mockResolvedValue(expectedUserResult);
+
+      const response: GetUserDto = await userService.getUserByEmail(email);
+
+      expect(response).toEqual(expectedUserResult);
+    });
+
+    it('should throw error if user is not found', async () => {
+      userRepository.findOne.mockResolvedValue(null);
+
+      await expect(userService.getUserByEmail(email)).rejects.toThrow(
+        new NotFoundException(`User with email ${email} not found`)
+      );
+    });
+  });
+
+  describe('find all users', () => {
+    it('should return a user list with pagination', async () => {
+      const users = [expectedUserResult];
+      const total = users.length;
+
+      userRepository.findAndCount.mockResolvedValue([users, total]);
+
+      const pageDto = { page: 1, limit: 10, setOrder: 'DESC' as const };
+
+      const response = await userService.getAllUsers(pageDto);
+
+      expect(response).toEqual({
+        data: users,
+        total,
+      });
+
+      expect(userRepository.findAndCount).toHaveBeenCalledWith({
+        skip: 0,
+        take: 10,
+        order: { createdAt: 'DESC' },
+      });
+    });
+
+    it('should return an empty array if no users exist', async () => {
+      userRepository.findAndCount.mockResolvedValue([[], 0]);
+
+      const pageDto = { page: 1, limit: 10, setOrder: 'DESC' as const };
+
+      const response = await userService.getAllUsers(pageDto);
+
+      expect(response).toEqual({
+        data: [],
+        total: 0,
+      });
+
+      expect(userRepository.findAndCount).toHaveBeenCalledWith({
+        skip: 0,
+        take: 10,
+        order: { createdAt: 'DESC' },
+      });
+    });
+
+    it('should calculate skip based on page', async () => {
+      userRepository.findAndCount.mockResolvedValue([[], 0]);
+
+      const pageDto: PageDto = { page: 3, limit: 5, setOrder: 'ASC' };
+
+      await userService.getAllUsers(pageDto);
+
+      expect(userRepository.findAndCount).toHaveBeenCalledWith({
+        skip: 10,
+        take: 5,
+        order: { createdAt: 'ASC' },
+      });
+    });
+  });
+
+
+
 });

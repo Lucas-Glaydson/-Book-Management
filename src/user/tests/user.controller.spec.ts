@@ -16,6 +16,19 @@ describe('UserController', () => {
     updateUserById: jest.fn()
   }
 
+  const id = "1";
+  const email = "teste@example.com"
+  
+  const expectedResult: GetUserDto = {
+    id: "1",
+    firstName: "Lucas",
+    lastName: 'Test',
+    email: "teste@example.com",
+    role: UserRole.USER,
+    createdAt: new Date(),
+    updatedAt: new Date()
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserController],
@@ -30,18 +43,6 @@ describe('UserController', () => {
 
   describe('test get user by id', () => {
     it('should return user by id', async () => {
-      const id = "1";
-  
-      const expectedResult: GetUserDto = {
-        id: "1",
-        firstName: "Lucas",
-        lastName: 'Test',
-        email: "teste@example.com",
-        role: UserRole.USER,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      };
-  
       mockUserService.getUserById.mockResolvedValue(expectedResult);
   
       const result = await userController.getUserById(id);
@@ -51,6 +52,20 @@ describe('UserController', () => {
       expect(result).toEqual(expectedResult);
     });
   })
+
+  describe('test get user by email', () => {
+    it('should return user by email', async () => {
+      mockUserService.getUserByEmail.mockResolvedValue(expectedResult);
+
+      const result = await userController.getUserByEmail(email);
+      
+      expect(userService.getUserByEmail).toHaveBeenCalledTimes(1);
+      expect(userService.getUserByEmail).toHaveBeenCalledWith(email);
+      expect(result).toEqual(expectedResult);
+    })
+  })
+
+  
 
 });
 

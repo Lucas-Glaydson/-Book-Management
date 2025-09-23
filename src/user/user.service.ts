@@ -1,19 +1,21 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './model/user';
-import { Repository } from 'typeorm';
+import { FindOptionsOrderValue, Repository } from 'typeorm';
 import { GetUserDto } from './dto/get-user.dto';
+import { IUserService } from './interface/iuser.service';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { PageDto } from './dto/page.dto';
 
 @Injectable()
-export class UserService {
+export class UserService implements IUserService {
   constructor(
     @InjectRepository(User)
-    private userRespository: Repository<User>
+    private userRepository: Repository<User>
   ){}
 
-
   async getUserById(id: string): Promise<GetUserDto>{
-    const user =  await this.userRespository.findOne(
+    const user =  await this.userRepository.findOne(
       {where: {id: id}}
     )
 
@@ -24,5 +26,51 @@ export class UserService {
     const result: GetUserDto = { ...user }
     
     return result;
+  }
+
+  async getUserByEmail(email: string): Promise<GetUserDto> {
+    const user =  await this.userRepository.findOne(
+      {where: {email: email}}
+    )
+
+    if(!user){
+       throw new NotFoundException(`User with email ${email} not found`);
+    }
+
+    const result: GetUserDto = { ...user }
+    
+    return result;
+  }
+
+  async getAllUsers(dto: PageDto = {page: 1, limit: 10, setOrder: 'DESC'}): Promise<{ data: GetUserDto[];  total: number }> {
+
+    const skip = (dto.page - 1) * dto.limit;
+
+    const [users, total] = await this.userRepository.findAndCount({
+      skip,
+      take: dto.limit,
+      order: { createdAt: dto.setOrder },
+    });
+
+    const data: GetUserDto[] = users.map((user) => ({
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      lastLogin: user.lastLogin,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    }));
+
+    return { data, total };
+  }
+
+  async deleteUserById(id: string): Promise<string> {
+    throw new Error('Method not implemented.');
+  }
+
+  async updateUserById(id: string, dto: UpdateUserDto): Promise<GetUserDto> {
+    throw new Error('Method not implemented.');
   }
 }
