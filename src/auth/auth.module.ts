@@ -12,7 +12,7 @@ import { ConfigModule } from '@nestjs/config';
     TypeOrmModule.forFeature([User]),
     JwtModule.register({
       secret: process.env.JWT_KEY,
-      signOptions: { expiresIn: process.env.EXPIRE_TIME },
+      signOptions: { expiresIn: process.env.JWT_EXPIRES_TIME },
     })
   ],
   controllers: [AuthController],

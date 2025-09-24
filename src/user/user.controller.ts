@@ -1,9 +1,11 @@
-import { Controller, Delete, Get, HttpCode, Param, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Put, Query, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service';
-import { ApiCreatedResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
-import { IsEmail } from 'class-validator';
+import { ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { PageDto } from './dto/page.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { JwtAuthGuard } from 'src/auth/auth.guard';
 
+@UseGuards(JwtAuthGuard)
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}
@@ -41,5 +43,13 @@ export class UserController {
   @HttpCode(204)
   async deleteUserById(@Param('id') id: string){
     return this.userService.deleteUserById(id);
+  }
+
+  @Put(':id')
+  @ApiOkResponse({ description: 'Users updated!'})
+  @ApiOperation({ summary: 'Update an user by id.' })
+  @ApiNotFoundResponse({ description: 'User with ID 123 not found.'})
+  async updateUserById(@Param('id') id: string, @Body() dto: UpdateUserDto){
+    return this.userService.updateUserById(id, dto);
   }
 }

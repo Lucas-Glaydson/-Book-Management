@@ -77,6 +77,29 @@ export class UserService implements IUserService {
   }
 
   async updateUserById(id: string, dto: UpdateUserDto): Promise<GetUserDto> {
-    throw new Error('Method not implemented.');
+    const result = await this.userRepository.update(id, dto);
+
+    if (result.affected === 0) {
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
+
+    const user = await this.userRepository.findOne({ where: { id } });
+
+    if (!user) {
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
+
+    const newUser: GetUserDto = {
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      lastLogin: user.lastLogin,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+
+    return newUser;
   }
 }

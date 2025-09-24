@@ -37,6 +37,7 @@ export class AuthService implements IAuthService {
       id: user.id,
       email: user.email,
       firstName: user.firstName,
+      lastname: user.lastName,
       role: user.role,
     }
 

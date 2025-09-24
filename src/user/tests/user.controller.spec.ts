@@ -4,6 +4,7 @@ import { UserService } from '../user.service';
 import { GetUserDto } from '../dto/get-user.dto';
 import { UserRole } from '../enum/role.enum';
 import { PageDto } from '../dto/page.dto';
+import { UpdateUserDto } from '../dto/update-user.dto';
 
 describe('UserController', () => {
   let userController: UserController;
@@ -107,9 +108,34 @@ describe('UserController', () => {
     })
   })
 
+  describe('test update user by id', () => {
+    it('should update user by id', async () => {
+      const updateDto: UpdateUserDto = {
+        firstName: "Lucas Updated",
+        lastName: "Test Updated"
+      };
 
-  
+      mockUserService.updateUserById.mockResolvedValue({
+        ...expectedResult,
+        firstName: updateDto.firstName,
+        lastName: updateDto.lastName,
+        updatedAt: new Date()
+      });
 
+      const result = await userController.updateUserById(id, updateDto);
+
+      expect(userService.updateUserById).toHaveBeenCalledTimes(1);
+      expect(userService.updateUserById).toHaveBeenCalledWith(id, updateDto);
+
+      expect(result).toMatchObject({
+        id,
+        firstName: updateDto.firstName,
+        lastName: updateDto.lastName,
+        email: expectedResult.email,
+        role: expectedResult.role,
+      });
+    });
+  });
 });
 
 

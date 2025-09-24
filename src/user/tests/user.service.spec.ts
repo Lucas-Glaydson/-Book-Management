@@ -6,6 +6,7 @@ import { GetUserDto } from '../dto/get-user.dto';
 import { UserRole } from '../enum/role.enum';
 import { NotFoundException } from '@nestjs/common';
 import { PageDto } from '../dto/page.dto';
+import { UpdateUserDto } from '../dto/update-user.dto';
 
 describe('UserService', () => {
   let userService: UserService;
@@ -14,12 +15,14 @@ describe('UserService', () => {
     findOne: jest.Mock;
     findAndCount: jest.Mock;
     delete: jest.Mock;
+    update: jest.Mock;
   };
 
   const mockUserRepository = {
     findOne: jest.fn(),
     findAndCount: jest.fn(),
-    delete: jest.fn()
+    delete: jest.fn(),
+    update: jest.fn()
   };
 
   const id = "1";
@@ -36,6 +39,8 @@ describe('UserService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+    
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
@@ -162,6 +167,53 @@ describe('UserService', () => {
     });
   });
 
+  describe('update an user by id', () => {
+    it('should update and return the updated user', async () => {
+      const dto: UpdateUserDto = {
+        firstName: 'Updated',
+        lastName: 'Name',
+      };
 
-  
+      const updatedUser = {
+        ...expectedUserResult,
+        firstName: 'Updated',
+        lastName: 'Name',
+      };
+
+      // Simula sucesso no update (afetou 1 linha)
+      userRepository.update = jest.fn().mockResolvedValue({ affected: 1 });
+
+      // Simula retorno do usuário atualizado
+      userRepository.findOne.mockResolvedValue(updatedUser);
+
+      const response = await userService.updateUserById(id, dto);
+
+      expect(userRepository.update).toHaveBeenCalledWith(id, dto);
+      expect(userRepository.findOne).toHaveBeenCalledWith({ where: { id } });
+      expect(response).toEqual(updatedUser);
+    });
+
+    it('should throw NotFoundException if no rows were affected', async () => {
+      const dto: UpdateUserDto = { firstName: 'Updated' };
+
+      userRepository.update = jest.fn().mockResolvedValue({ affected: 0 });
+
+      await expect(userService.updateUserById(id, dto)).rejects.toThrow(
+        new NotFoundException(`User with id ${id} not found`),
+      );
+
+      expect(userRepository.findOne).not.toHaveBeenCalled();
+    });
+
+    it('should throw NotFoundException if user not found after update', async () => {
+      const dto: UpdateUserDto = { firstName: 'Updated' };
+
+      userRepository.update = jest.fn().mockResolvedValue({ affected: 1 });
+      userRepository.findOne.mockResolvedValue(null);
+
+      await expect(userService.updateUserById(id, dto)).rejects.toThrow(
+        new NotFoundException(`User with id ${id} not found`),
+      );
+    });
+  });
 });
