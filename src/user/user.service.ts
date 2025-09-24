@@ -44,12 +44,15 @@ export class UserService implements IUserService {
 
   async getAllUsers(dto: PageDto = {page: 1, limit: 10, setOrder: 'DESC'}): Promise<{ data: GetUserDto[];  total: number }> {
 
-    const skip = (dto.page - 1) * dto.limit;
+    const page = dto?.page ?? 1;
+    const limit = dto?.limit ?? 10;
+    const skip = (page - 1) * limit;
+    const order = dto?.setOrder || 'DESC';
 
     const [users, total] = await this.userRepository.findAndCount({
       skip,
       take: dto.limit,
-      order: { createdAt: dto.setOrder },
+      order: { createdAt: order },
     });
 
     const data: GetUserDto[] = users.map((user) => ({

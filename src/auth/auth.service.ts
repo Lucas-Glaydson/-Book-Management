@@ -34,12 +34,16 @@ export class AuthService implements IAuthService {
     }
 
     const payload = {
-      id: user.id,
+      sub: user.id,
       email: user.email,
       firstName: user.firstName,
-      lastname: user.lastName,
+      lastName: user.lastName,
       role: user.role,
     }
+
+    user.lastLogin = new Date()
+
+    await this.userRespository.update(user.id, user)
 
     return {access_token: this._jwtService.sign(payload) } ;
   }
