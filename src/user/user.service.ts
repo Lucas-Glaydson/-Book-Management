@@ -1,7 +1,7 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './model/user';
-import { FindOptionsOrderValue, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { GetUserDto } from './dto/get-user.dto';
 import { IUserService } from './interface/iuser.service';
 import { UpdateUserDto } from './dto/update-user.dto';

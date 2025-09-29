@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Put, Query, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service';
 import { ApiBearerAuth, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { PageDto } from './dto/page.dto';
@@ -21,6 +21,7 @@ export class UserController {
   }
 
   @Get('email/:email')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Find an user with it email.' })
   @ApiOkResponse({ description: 'User found!' })
   @ApiNotFoundResponse({ description: 'User with email teste@example.com not found.'})
@@ -39,6 +40,7 @@ export class UserController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Delete an user by id.' })
   @ApiNoContentResponse({ description: 'User with ID 123 was successfully deleted'})
   @ApiNotFoundResponse({ description: 'User with ID 123 not found.'})
@@ -48,6 +50,7 @@ export class UserController {
   }
 
   @Put(':id')
+  @UseGuards(JwtAuthGuard)
   @ApiOkResponse({ description: 'Users updated!'})
   @ApiOperation({ summary: 'Update an user by id.' })
   @ApiNotFoundResponse({ description: 'User with ID 123 not found.'})

@@ -58,6 +58,8 @@ POSTGRES_PASSWORD=mypassword
 
 JWT_KEY=myjwtkey
 JWT_EXPIRES_TIME=72h
+
+BOOK_EXTERNAL_API_URL=https://openlibrary.org
 ```
 
 ## Run tests
