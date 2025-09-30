@@ -1,0 +1,34 @@
+// convertDataToDto.ts
+import { GetBookDto } from "../dto/get-book.dto";
+import { Book } from "../model/book.model";
+
+export default function convertDataToDto(
+  items: any[],
+  existingBooksMap: Map<string, Book>
+): GetBookDto[] {
+  return items.map((item: any) => {
+    const volumeInfo = item.volumeInfo || {};
+    const identifiers = volumeInfo.industryIdentifiers || [];
+
+    return {
+      id: item.id,
+      title: volumeInfo.title,
+      subtitle: volumeInfo.subtitle,
+      authors: volumeInfo.authors || [],
+      publisher: volumeInfo.publisher,
+      publishedDate: volumeInfo.publishedDate,
+      description: volumeInfo.description,
+      isbn13: identifiers.find((i: any) => i.type === 'ISBN_13')?.identifier,
+      isbn10: identifiers.find((i: any) => i.type === 'ISBN_10')?.identifier,
+      pageCount: volumeInfo.pageCount,
+      categories: volumeInfo.categories || [],
+      averageRating: volumeInfo.averageRating,
+      ratingsCount: volumeInfo.ratingsCount,
+      language: volumeInfo.language,
+      thumbnail: volumeInfo.imageLinks?.thumbnail,
+      infoLink: volumeInfo.infoLink,
+      previewLink: volumeInfo.previewLink,
+      book: existingBooksMap.get(String(item.id)),
+    } as GetBookDto;
+  });
+}

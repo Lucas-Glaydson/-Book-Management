@@ -59,7 +59,10 @@ POSTGRES_PASSWORD=mypassword
 JWT_KEY=myjwtkey
 JWT_EXPIRES_TIME=72h
 
-BOOK_EXTERNAL_API_URL=https://openlibrary.org
+BOOK_EXTERNAL_API_URL=https://www.googleapis.com/books/v1/volumes
+BOOK_HIGHLIGHTS=harry+potter;lord+of+rings;dom+quixot
+
+CORS_ORIGINS=http://localhost:3000,http://meusite.com,http://localhost:5173
 ```
 
 ## Run tests

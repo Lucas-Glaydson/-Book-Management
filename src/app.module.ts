@@ -4,7 +4,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { BookModule } from './book/book.module';
-import { UserBookModule } from './user-book/user-book.module';
 
 @Module({
   imports: [
@@ -29,8 +28,6 @@ import { UserBookModule } from './user-book/user-book.module';
     UserModule,
 
     BookModule,
-
-    UserBookModule
   ],
   controllers: [],
   providers: [],
