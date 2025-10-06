@@ -4,13 +4,11 @@ import { IsString, IsBoolean, IsOptional, IsEnum } from "class-validator";
 export class UpdateBookDto {
   @ApiProperty()
   @IsString()
-  @IsOptional()
-  bookId?: string;
+  bookId: string;
 
   @ApiProperty()
   @IsString()
-  @IsOptional()
-  userId?: string;
+  userId: string;
 
   @ApiProperty()
   @IsBoolean()
