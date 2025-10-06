@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { IBookService } from './interfaces/ibook.service';
 import { GetBookDto } from './dto/get-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
@@ -7,7 +7,8 @@ import { Book } from './model/book.model';
 import { In, Repository } from 'typeorm';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
-import convertDataToDto from './factories/book.factory';
+import { convertDataToDto, convertOneDataToDto } from './factories/book.factory';
+import { User } from 'src/user/model/user';
 
 @Injectable()
 export class BookService implements IBookService {
@@ -16,12 +17,36 @@ export class BookService implements IBookService {
   constructor(
     @InjectRepository(Book)
     private bookRepository: Repository<Book>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
     private readonly httpService: HttpService
   ){}
 
+  async getWishlist(userId: string): Promise<GetBookDto[]> {
+    const user = await this.userRepository.findOneBy({ id: userId });
+    
+    if (!user) {
+      throw new BadRequestException(`User with id ${userId} not found.`);
+    }
+
+    const favorites = await this.bookRepository.findBy({
+      userId,
+      isFavorite: true,
+    });
+
+    const books: GetBookDto[] = [];
+
+    for (const book of favorites) {
+      const bookDto = await this.getBookById(book.bookId);
+      books.push(bookDto);
+    }
+
+    return books;
+  }
+
   async findBook(query: string): Promise<GetBookDto[]> {
     const response = await firstValueFrom(
-      this.httpService.get(`${this.baseUrl}${query}`)
+      this.httpService.get(`${this.baseUrl}?q=${query}`)
     );
 
     const items = response.data.items || [];
@@ -41,36 +66,60 @@ export class BookService implements IBookService {
     return responseToDto;
   }
 
-
   async getBookById(bookId: string): Promise<GetBookDto> {
-    throw new Error('Method not implemented.');
+    let item;
+
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(`${this.baseUrl}/${bookId}`)
+      );
+
+      item = response.data;
+    } catch (error) {
+      throw new NotFoundException('Book not found on external api.');
+    }
+
+
+    const existingBooks = await this.bookRepository.findOneBy({
+      bookId: bookId
+    });
+
+    const responseToDto: GetBookDto = convertOneDataToDto(item, existingBooks)
+
+    return responseToDto;
   }
 
-  async favoriteBook(updateDto: UpdateBookDto): Promise<GetBookDto> {
-    throw new Error('Method not implemented.');
-  }
+  async updateBook(updateDto: UpdateBookDto): Promise<GetBookDto> {
+    const book = await this.bookRepository.findOneBy({
+      bookId: updateDto.bookId,
+    });
 
-  async borrowBook(updateDto: UpdateBookDto): Promise<GetBookDto> {
-    throw new Error('Method not implemented.');
-  }
+    let item;
 
-  async returnBook(updateDto: UpdateBookDto): Promise<GetBookDto> {
-    throw new Error('Method not implemented.');
-  }
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(`${this.baseUrl}/${updateDto.bookId}`)
+      );
 
-  async reserveBook(updateDto: UpdateBookDto): Promise<GetBookDto> {
-    throw new Error('Method not implemented.');
-  }
+      item = response.data;
+    } catch (error) {
+      throw new NotFoundException('Book not found on external api.');
+    }
 
-  async updateReadingStatus(updateDto: UpdateBookDto & { readingStatus: 'reading' | 'completed' | 'wishlist'; }): Promise<GetBookDto> {
-    throw new Error('Method not implemented.');
-  }
+    if (!book) {
+      const user = await this.userRepository.findOneBy({
+        id: updateDto.userId,
+      });
 
-  async getUserHistory(userId: string): Promise<GetBookDto[]> {
-    throw new Error('Method not implemented.');
-  }
+      if (!user) {
+        throw new BadRequestException(`User with id ${updateDto.userId} not found.`);
+      }
 
-  async getWishlist(userId: string): Promise<GetBookDto[]> {
-    throw new Error('Method not implemented.');
+      const newBook = await this.bookRepository.save(updateDto);
+      return convertOneDataToDto(item, newBook);
+    }
+
+    const updatedBook = await this.bookRepository.save(updateDto);
+    return convertOneDataToDto(item, updatedBook);
   }
 }

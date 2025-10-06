@@ -1,6 +1,7 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Put, Query } from '@nestjs/common';
 import { BookService } from './book.service';
 import { ApiQuery } from '@nestjs/swagger';
+import { UpdateBookDto } from './dto/update-book.dto';
 
 @Controller('book')
 export class BookController {
@@ -14,7 +15,21 @@ export class BookController {
     required: true,
   })
   async findBook(@Query('query') query: string){
-    console.log(query)
     return this.bookService.findBook(query);
+  }
+
+  @Get('/:id')
+  async getBookById(@Param('id') id: string){
+    return this.bookService.getBookById(id);
+  }
+
+  @Patch('/favorite')
+  async favoriteBook(@Body() book: UpdateBookDto){
+    return this.bookService.updateBook(book);
+  }
+
+  @Get('favorites/:id')
+  async getWishlist(@Param('id') id: string){
+    return this.bookService.getWishlist(id);
   }
 }

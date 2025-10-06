@@ -5,17 +5,7 @@ export interface IBookService {
   findBook(query: string): Promise<GetBookDto[]>; 
   getBookById(bookId: string): Promise<GetBookDto>;
 
-  favoriteBook(updateDto: UpdateBookDto): Promise<GetBookDto>;
-
-  borrowBook(updateDto: UpdateBookDto): Promise<GetBookDto>;
-  returnBook(updateDto: UpdateBookDto): Promise<GetBookDto>;
-  reserveBook(updateDto: UpdateBookDto): Promise<GetBookDto>;
-
-  updateReadingStatus(
-    updateDto: UpdateBookDto & { readingStatus: "reading" | "completed" | "wishlist" }
-  ): Promise<GetBookDto>;
-
-  getUserHistory(userId: string): Promise<GetBookDto[]>;
+  updateBook(updateDto: UpdateBookDto): Promise<GetBookDto>;
 
   getWishlist(userId: string): Promise<GetBookDto[]>;
 }

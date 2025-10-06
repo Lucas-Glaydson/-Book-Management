@@ -35,5 +35,5 @@ export class GetBookDto{
 
   previewLink?: string;
   
-  book?: Book
+  book?: Book | null
 }
