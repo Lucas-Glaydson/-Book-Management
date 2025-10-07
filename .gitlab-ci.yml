@@ -3,7 +3,7 @@ stages:
 
 variables:
   VERSION: 'latest'
-  IMAGE_NAME: "$CI_REGISTRY_IMAGE:$VERSION"
+  IMAGE_NAME: '$CI_REGISTRY_IMAGE:$VERSION'
 
 docker_build_and_push:
   stage: build_and_push
