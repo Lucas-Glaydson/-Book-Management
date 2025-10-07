@@ -1,51 +1,16 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 📚 Book BE
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+This project is part of the Capstone backend for web development.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-</p>
+It integrates Google APIs and a PostgreSQL database to deliver secure and scalable data management.
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+## 🖥️ Project setup
 
 ```bash
 $ pnpm install
 ```
 
-## Run with Docker
-
-To start the project using Docker with a local `.env.local` file:
-
-```bash
-docker compose --env-file .env.local up -d
-```
-
-## Compile and run the project
-
-```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
-```
-
-## See docs:
-
-```bash
-http://localhost:3000/docs
-```
+## 🐋 Run with Docker
 
 ### Example of `.env.local`
 
@@ -65,7 +30,58 @@ BOOK_HIGHLIGHTS=harry+potter;lord+of+rings;dom+quixot
 CORS_ORIGINS=http://localhost:3000,http://meusite.com,http://localhost:5173
 ```
 
-## Run tests
+To start the project using Docker with a local `.env.local` file:
+
+```bash
+docker compose --env-file .env.local up -d
+```
+
+## ⚙️ Compile and run the project
+
+```bash
+# development
+$ pnpm run start
+
+# watch mode
+$ pnpm run start:dev
+
+# production mode
+$ pnpm run start:prod
+```
+
+## 🟢 See docs:
+
+```bash
+http://localhost:3000/docs
+```
+
+## 🔎 Book queries
+
+1. **Search books (generic query):**
+
+```bash
+harry+potter
+```
+
+2. **Search by specific title:**
+
+```bash
+intitle:harry+potter
+```
+
+3. **Search by author:**
+
+```bash
+inauthor:J.K.Rowling
+```
+
+4. **Search by subject/category:**
+
+```bash
+subject:fiction
+```
+
+## 🧪 Run tests
 
 ```bash
 # unit tests
@@ -78,7 +94,7 @@ $ pnpm run test:e2e
 $ pnpm run test:cov
 ```
 
-## Deployment
+## ⭕ Deployment
 
 ```bash
 $ pnpm install -g @nestjs/mau
