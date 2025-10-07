@@ -1,0 +1,25 @@
+import { Entity, Column, CreateDateColumn, UpdateDateColumn, PrimaryColumn } from 'typeorm';
+
+@Entity()
+export class Book {
+  @PrimaryColumn({ name: 'book_id'})
+  bookId: string;
+
+  @Column({ name: 'user_id'} )
+  userId: string;
+
+  @Column({ name: 'is_favorite'} )
+  isFavorite: boolean
+
+  @Column()
+  status: "available" | "borrowed" | "reserved";
+
+  @CreateDateColumn({ name: 'reserved_at', type: 'timestamptz' })
+  reservedAt: Date;
+
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt: Date;
+  
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  updatedAt: Date;
+}

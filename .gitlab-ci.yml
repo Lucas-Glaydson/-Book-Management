@@ -1,0 +1,20 @@
+stages:
+  - build_and_push
+
+variables:
+  VERSION: 'latest'
+  IMAGE_NAME: "$CI_REGISTRY_IMAGE:$VERSION"
+
+docker_build_and_push:
+  stage: build_and_push
+  image: docker:27.3.1-dind-rootless
+  services:
+    - docker:dind
+  before_script:
+    - mkdir -p ./src/main/resources
+  script:
+    - docker build -t $IMAGE_NAME .
+    - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+    - docker push $IMAGE_NAME
+  only:
+    - main
