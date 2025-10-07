@@ -1,9 +1,19 @@
 stages:
+  - test
   - build_and_push
 
 variables:
   VERSION: 'latest'
   IMAGE_NAME: '$CI_REGISTRY_IMAGE:$VERSION'
+
+run_tests:
+  stage: test
+  image: node:18
+  script:
+    - pnpm install
+    - pnpm run test
+  only:
+    - develop
 
 docker_build_and_push:
   stage: build_and_push
@@ -17,4 +27,6 @@ docker_build_and_push:
     - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
     - docker push $IMAGE_NAME
   only:
-    - main
+    - develop
+  needs:
+    - run_tests
