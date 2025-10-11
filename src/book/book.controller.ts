@@ -9,7 +9,6 @@ import { JwtAuthGuard } from 'src/auth/auth.guard';
 export class BookController {
   constructor(private readonly bookService: BookService) {}
 
-  @UseGuards(JwtAuthGuard)
   @Get()
   @ApiQuery({
     name: 'query',
@@ -22,7 +21,6 @@ export class BookController {
   }
 
   @Get('/:id')
-  @UseGuards(JwtAuthGuard)
   async getBookById(@Param('id') id: string){
     return this.bookService.getBookById(id);
   }
