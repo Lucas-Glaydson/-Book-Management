@@ -14,7 +14,7 @@ export class Book {
   @Column({ nullable: true })
   status?: 'available' | 'borrowed' | 'reserved';
 
-  @CreateDateColumn({ name: 'reserved_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'reserved_at', type: 'timestamptz', nullable: true })
   reservedAt?: Date;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
