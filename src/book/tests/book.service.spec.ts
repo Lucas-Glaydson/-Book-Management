@@ -23,7 +23,7 @@ const mockHttpService = {
   get: jest.fn(),
 };
 
-// Mock dos factories para evitar implementação real
+// Mock dos factories
 jest.mock('../factories/book.factory', () => ({
   convertDataToDto: jest.fn(),
   convertOneDataToDto: jest.fn(),
@@ -44,7 +44,6 @@ describe('BookService', () => {
 
     service = module.get<BookService>(BookService);
     jest.clearAllMocks();
-    // Defina uma baseUrl para evitar problemas com process.env em testes
     service.baseUrl = 'http://external-api/books';
   });
 
@@ -52,32 +51,40 @@ describe('BookService', () => {
     expect(service).toBeDefined();
   });
 
+  // -------------------- getWishlist --------------------
   describe('getWishlist', () => {
     it('should throw BadRequestException if user not found', async () => {
       mockUserRepository.findOneBy.mockResolvedValue(null);
-      await expect(service.getWishlist('userId')).rejects.toThrow(BadRequestException);
+
+      await expect(service.getWishlist('user@email.com')).rejects.toThrow(BadRequestException);
+      expect(mockUserRepository.findOneBy).toHaveBeenCalledWith({ email: 'user@email.com' });
     });
 
     it('should return wishlist if user exists', async () => {
-      mockUserRepository.findOneBy.mockResolvedValue({ id: 'userId' });
-      mockBookRepository.findBy.mockResolvedValue([{ bookId: '1', userId: 'userId', isFavorite: true }]);
-      // Evita hits reais, encurta o loop do getWishlist
+      mockUserRepository.findOneBy.mockResolvedValue({ id: '123', email: 'user@email.com' });
+      mockBookRepository.findBy.mockResolvedValue([
+        { bookId: '1', userId: '123', isFavorite: true },
+      ]);
+
       const fakeDto = { id: '1', title: 'Test Book' };
       jest.spyOn(service, 'getBookById').mockResolvedValue(fakeDto as any);
 
-      const result = await service.getWishlist('userId');
+      const result = await service.getWishlist('user@email.com');
+
       expect(result).toEqual([fakeDto]);
       expect(service.getBookById).toHaveBeenCalledWith('1');
     });
 
     it('should return empty array if no favorites', async () => {
-      mockUserRepository.findOneBy.mockResolvedValue({ id: 'userId' });
+      mockUserRepository.findOneBy.mockResolvedValue({ id: '123', email: 'user@email.com' });
       mockBookRepository.findBy.mockResolvedValue([]);
-      const result = await service.getWishlist('userId');
+
+      const result = await service.getWishlist('user@email.com');
       expect(result).toEqual([]);
     });
   });
 
+  // -------------------- findBook --------------------
   describe('findBook', () => {
     it('should return books from external API', async () => {
       mockHttpService.get.mockReturnValue(of({ data: { items: [{ id: '1' }] } }));
@@ -85,6 +92,7 @@ describe('BookService', () => {
       (convertDataToDto as jest.Mock).mockReturnValue([{ id: '1', title: 'Test Book' }]);
 
       const result = await service.findBook('test');
+
       expect(mockHttpService.get).toHaveBeenCalledWith('http://external-api/books?q=test');
       expect(mockBookRepository.findBy).toHaveBeenCalledWith({ bookId: expect.any(Object) });
       expect(result).toEqual([{ id: '1', title: 'Test Book' }]);
@@ -100,6 +108,7 @@ describe('BookService', () => {
     });
   });
 
+  // -------------------- getBookById --------------------
   describe('getBookById', () => {
     it('should throw NotFoundException on error', async () => {
       mockHttpService.get.mockReturnValue(throwError(() => new Error('boom')));
@@ -112,49 +121,81 @@ describe('BookService', () => {
       (convertOneDataToDto as jest.Mock).mockReturnValue({ id: '1', title: 'Test Book' });
 
       const result = await service.getBookById('1');
+
       expect(mockHttpService.get).toHaveBeenCalledWith('http://external-api/books/1');
       expect(mockBookRepository.findOneBy).toHaveBeenCalledWith({ bookId: '1' });
       expect(result).toEqual({ id: '1', title: 'Test Book' });
     });
   });
 
+  // -------------------- updateBook --------------------
   describe('updateBook', () => {
     it('should throw NotFoundException if book not found on external api', async () => {
       mockHttpService.get.mockReturnValue(throwError(() => new Error('boom')));
-      await expect(service.updateBook({ bookId: '1', userId: 'abc' } as any)).rejects.toThrow(NotFoundException);
+      await expect(service.updateBook({ bookId: '1', userEmail: 'abc@email.com' } as any)).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException if user does not exist for new book', async () => {
-      mockBookRepository.findOneBy.mockResolvedValue(null); // livro não existe
-      mockUserRepository.findOneBy.mockResolvedValue(null); // user não existe
+      mockBookRepository.findOneBy.mockResolvedValue(null);
+      mockUserRepository.findOneBy.mockResolvedValue(null);
       mockHttpService.get.mockReturnValue(of({ data: { id: '1' } }));
 
-      await expect(service.updateBook({ bookId: '1', userId: 'abc' } as any)).rejects.toThrow(BadRequestException);
-      expect(mockUserRepository.findOneBy).toHaveBeenCalledWith({ id: 'abc' });
+      await expect(service.updateBook({ bookId: '1', userEmail: 'abc@email.com' } as any)).rejects.toThrow(BadRequestException);
+      expect(mockUserRepository.findOneBy).toHaveBeenCalledWith({ email: 'abc@email.com' });
     });
 
     it('should save and return new book if book does not exist but user exists', async () => {
-      mockBookRepository.findOneBy.mockResolvedValue(null); // ainda não salvo
-      mockUserRepository.findOneBy.mockResolvedValue({ id: 'abc' }); // usuário existe
+      mockBookRepository.findOneBy.mockResolvedValue(null);
+      mockUserRepository.findOneBy.mockResolvedValue({ id: 'abc', email: 'abc@email.com' });
       mockHttpService.get.mockReturnValue(of({ data: { id: '1' } }));
-      mockBookRepository.save.mockResolvedValue({ bookId: '1', userId: 'abc', isFavorite: true });
+      mockBookRepository.save.mockResolvedValue({
+        bookId: '1',
+        userEmail: 'abc@email.com',
+        isFavorite: true,
+      });
 
       (convertOneDataToDto as jest.Mock).mockReturnValue({ id: '1', title: 'New Book' });
 
-      const result = await service.updateBook({ bookId: '1', userId: 'abc', isFavorite: true } as any);
-      expect(mockBookRepository.save).toHaveBeenCalledWith({ bookId: '1', userId: 'abc', isFavorite: true });
+      const result = await service.updateBook({
+        bookId: '1',
+        userEmail: 'abc@email.com',
+        isFavorite: true,
+      } as any);
+
+      expect(mockBookRepository.save).toHaveBeenCalledWith({
+        bookId: '1',
+        userEmail: 'abc@email.com',
+        isFavorite: true,
+      });
       expect(result).toEqual({ id: '1', title: 'New Book' });
     });
 
     it('should update existing book', async () => {
-      mockBookRepository.findOneBy.mockResolvedValue({ bookId: '1', userId: 'abc', isFavorite: false }); // já existe
+      mockBookRepository.findOneBy.mockResolvedValue({
+        bookId: '1',
+        userEmail: 'abc@email.com',
+        isFavorite: false,
+      });
       mockHttpService.get.mockReturnValue(of({ data: { id: '1' } }));
-      mockBookRepository.save.mockResolvedValue({ bookId: '1', userId: 'abc', isFavorite: true });
+      mockBookRepository.save.mockResolvedValue({
+        bookId: '1',
+        userEmail: 'abc@email.com',
+        isFavorite: true,
+      });
 
       (convertOneDataToDto as jest.Mock).mockReturnValue({ id: '1', title: 'Updated Book' });
 
-      const result = await service.updateBook({ bookId: '1', userId: 'abc', isFavorite: true } as any);
-      expect(mockBookRepository.save).toHaveBeenCalledWith({ bookId: '1', userId: 'abc', isFavorite: true });
+      const result = await service.updateBook({
+        bookId: '1',
+        userEmail: 'abc@email.com',
+        isFavorite: true,
+      } as any);
+
+      expect(mockBookRepository.save).toHaveBeenCalledWith({
+        bookId: '1',
+        userEmail: 'abc@email.com',
+        isFavorite: true,
+      });
       expect(result).toEqual({ id: '1', title: 'Updated Book' });
     });
   });
