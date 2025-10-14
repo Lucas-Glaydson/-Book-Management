@@ -111,16 +111,18 @@ export class BookService implements IBookService {
     }
 
     if (!book) {
-      const newBook = this.bookRepository.create({
-        ...updateDto
-      });
+      const newBook = this.bookRepository.create(updateDto);
       const savedBook = await this.bookRepository.save(newBook);
       return convertOneDataToDto(item, savedBook);
     }
 
-    const updatedBook = await this.bookRepository.save(book);
-    return convertOneDataToDto(item, updatedBook);
+    await this.bookRepository.update(bookId, updateDto);
+
+    const updatedBook = await this.bookRepository.findOneBy({ bookId });
+
+    return convertOneDataToDto(item, updatedBook!);
   }
+
 
 
 
