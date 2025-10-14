@@ -22,12 +22,14 @@ export class BookService implements IBookService {
     private readonly httpService: HttpService
   ){}
 
-  async getWishlist(userId: string): Promise<GetBookDto[]> {
-    const user = await this.userRepository.findOneBy({ id: userId });
+  async getWishlist(userEmail: string): Promise<GetBookDto[]> {
+    const user = await this.userRepository.findOneBy({ email: userEmail });
     
     if (!user) {
-      throw new BadRequestException(`User with id ${userId} not found.`);
+      throw new BadRequestException(`User with  ${userEmail} not found.`);
     }
+
+    const userId = user.id;
 
     const favorites = await this.bookRepository.findBy({
       userId,
@@ -108,11 +110,11 @@ export class BookService implements IBookService {
 
     if (!book) {
       const user = await this.userRepository.findOneBy({
-        id: updateDto.userId,
+        email: updateDto.userEmail,
       });
 
       if (!user) {
-        throw new BadRequestException(`User with id ${updateDto.userId} not found.`);
+        throw new BadRequestException(`User with email ${updateDto.userEmail} not found.`);
       }
 
       const newBook = await this.bookRepository.save(updateDto);

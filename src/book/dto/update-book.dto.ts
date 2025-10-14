@@ -8,7 +8,7 @@ export class UpdateBookDto {
 
   @ApiProperty()
   @IsString()
-  userId: string;
+  userEmail: string;
 
   @ApiProperty()
   @IsBoolean()
