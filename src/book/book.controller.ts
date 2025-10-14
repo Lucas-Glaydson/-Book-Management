@@ -32,8 +32,8 @@ export class BookController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('favorites/:id')
-  async getWishlist(@Param('id') id: string){
-    return this.bookService.getWishlist(id);
+  @Get('favorites/:email')
+  async getWishlist(@Param('email') email: string){
+    return this.bookService.getWishlist(email);
   }
 }
