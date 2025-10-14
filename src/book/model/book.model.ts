@@ -5,8 +5,8 @@ export class Book {
   @PrimaryColumn({ name: 'book_id'})
   bookId: string;
 
-  @Column({ name: 'user_id'} )
-  userId: string;
+  @Column({ name: 'user_email'} )
+  userEmail: string;
 
   @Column({ name: 'is_favorite'} )
   isFavorite: boolean

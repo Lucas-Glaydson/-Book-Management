@@ -29,10 +29,8 @@ export class BookService implements IBookService {
       throw new BadRequestException(`User with  ${userEmail} not found.`);
     }
 
-    const userId = user.id;
-
     const favorites = await this.bookRepository.findBy({
-      userId,
+      userEmail,
       isFavorite: true,
     });
 
@@ -91,37 +89,39 @@ export class BookService implements IBookService {
     return responseToDto;
   }
 
+ 
   async updateBook(updateDto: UpdateBookDto): Promise<GetBookDto> {
-    const book = await this.bookRepository.findOneBy({
-      bookId: updateDto.bookId,
-    });
+    const { bookId, userEmail } = updateDto;
+
+    const book = await this.bookRepository.findOneBy({ bookId });
 
     let item;
-
     try {
       const response = await firstValueFrom(
-        this.httpService.get(`${this.baseUrl}/${updateDto.bookId}`)
+        this.httpService.get(`${this.baseUrl}/${bookId}`)
       );
-
       item = response.data;
     } catch (error) {
-      throw new NotFoundException('Book not found on external api.');
+      throw new NotFoundException('Book not found on external API.');
+    }
+
+    const user = await this.userRepository.findOneBy({ email: userEmail });
+    if (!user) {
+      throw new BadRequestException(`User with email ${userEmail} not found.`);
     }
 
     if (!book) {
-      const user = await this.userRepository.findOneBy({
-        email: updateDto.userEmail,
+      const newBook = this.bookRepository.create({
+        ...updateDto
       });
-
-      if (!user) {
-        throw new BadRequestException(`User with email ${updateDto.userEmail} not found.`);
-      }
-
-      const newBook = await this.bookRepository.save(updateDto);
-      return convertOneDataToDto(item, newBook);
+      const savedBook = await this.bookRepository.save(newBook);
+      return convertOneDataToDto(item, savedBook);
     }
 
-    const updatedBook = await this.bookRepository.save(updateDto);
+    const updatedBook = await this.bookRepository.save(book);
     return convertOneDataToDto(item, updatedBook);
   }
+
+
+
 }
