@@ -9,13 +9,13 @@ export class Book {
   userEmail: string;
 
   @Column({ name: 'is_favorite'} )
-  isFavorite: boolean
+  isFavorite?: boolean
 
   @Column()
-  status: "available" | "borrowed" | "reserved";
+  status?: "available" | "borrowed" | "reserved";
 
   @CreateDateColumn({ name: 'reserved_at', type: 'timestamptz' })
-  reservedAt: Date;
+  reservedAt?: Date;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

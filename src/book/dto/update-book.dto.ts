@@ -15,6 +15,11 @@ export class UpdateBookDto {
   @IsOptional()
   isFavorite?: boolean;
 
+
+  @ApiProperty()
+  @IsOptional()
+  reservedAt?: Date = new Date();
+
   @ApiProperty({ enum: ["available", "borrowed", "reserved"] })
   @IsEnum(["available", "borrowed", "reserved"])
   @IsOptional()
