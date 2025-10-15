@@ -77,6 +77,7 @@ export class BookService implements IBookService {
     const ids = items.map((item: any) => item.id);
 
     const existingBooks = await this.bookRepository.findBy({
+      userEmail: email,
       bookId: In(ids),
     });
 
