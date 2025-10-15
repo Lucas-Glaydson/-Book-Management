@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Put, Query, UseGuards } from '@nestjs/common';
 import { BookService } from './book.service';
-import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/auth.guard';
 import { FavoriteBookDto } from './dto/favorite.dto';
 import { ReserveBookDto } from './dto/reserve.dto';
@@ -26,6 +26,26 @@ export class BookController {
     return this.bookService.getBookById(id);
   }
 
+  @Get()
+  @ApiQuery({
+    name: 'query',
+    type: String,
+    description: 'Termo de busca para os livros',
+    required: true,
+  })
+  @ApiQuery({
+    name: 'userEmail',
+    type: String,
+    description: 'E-mail do usuário para filtrar os livros associados',
+    required: true,
+  })
+  async findBookByUserEmail(
+    @Query('query') query: string,
+    @Query('userEmail') userEmail: string,
+  ) {
+    return this.bookService.findBookByUserEmail(query, userEmail);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Patch('/favorite')
   async favoriteBook(@Body() favoriteDto: FavoriteBookDto){
@@ -39,7 +59,7 @@ export class BookController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Patch('/reserve/:email')
+  @Get('/reserve/:email')
   async getReserveListByEmail(@Param('email') email: string){
     return this.bookService.getReserveListByEmail(email);
   }
