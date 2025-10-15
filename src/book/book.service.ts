@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { IBookService } from './interfaces/ibook.service';
 import { GetBookDto } from './dto/get-book.dto';
-import { UpdateBookDto } from './dto/update-book.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Book } from './model/book.model';
 import { In, Repository } from 'typeorm';
@@ -9,6 +8,8 @@ import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { convertDataToDto, convertOneDataToDto } from './factories/book.factory';
 import { User } from 'src/user/model/user';
+import { FavoriteBookDto } from './dto/favorite.dto';
+import { ReserveBookDto } from './dto/reserve.dto';
 
 @Injectable()
 export class BookService implements IBookService {
@@ -89,41 +90,79 @@ export class BookService implements IBookService {
     return responseToDto;
   }
 
- 
-  async updateBook(updateDto: UpdateBookDto): Promise<GetBookDto> {
-    const { bookId, userEmail } = updateDto;
+  async favoriteBook(favoriteDto: FavoriteBookDto): Promise<GetBookDto> {
+    const {bookId, userEmail} = favoriteDto;
 
-    const book = await this.bookRepository.findOneBy({ bookId });
+    const findBook = await firstValueFrom(
+      this.httpService.get(`${this.baseUrl}/${bookId}`)
+    );
 
-    let item;
-    try {
-      const response = await firstValueFrom(
-        this.httpService.get(`${this.baseUrl}/${bookId}`)
-      );
-      item = response.data;
-    } catch (error) {
-      throw new NotFoundException('Book not found on external API.');
+    if(!findBook){
+      throw new NotFoundException("Book not found!")
     }
 
-    const user = await this.userRepository.findOneBy({ email: userEmail });
-    if (!user) {
-      throw new BadRequestException(`User with email ${userEmail} not found.`);
+    const hasBookByEmail = await this.bookRepository.findOneBy({
+      userEmail,
+      bookId
+    });
+
+    if(hasBookByEmail){
+      await this.bookRepository.update(userEmail, favoriteDto);
     }
 
-    if (!book) {
-      const newBook = this.bookRepository.create(updateDto);
-      const savedBook = await this.bookRepository.save(newBook);
-      return convertOneDataToDto(item, savedBook);
-    }
+    const response = await this.bookRepository.create(favoriteDto);
 
-    await this.bookRepository.update(bookId, updateDto);
+    const item = findBook.data;
 
-    const updatedBook = await this.bookRepository.findOneBy({ bookId });
-
-    return convertOneDataToDto(item, updatedBook!);
+    return convertOneDataToDto(item, response);
   }
 
+   async reserveBook(reserveDto: ReserveBookDto): Promise<GetBookDto> {
+    const {bookId, userEmail} = reserveDto;
 
+    const findBook = await firstValueFrom(
+      this.httpService.get(`${this.baseUrl}/${bookId}`)
+    );
 
+    if(!findBook){
+      throw new NotFoundException("Book not found!")
+    }
 
+    const hasBookByEmail = await this.bookRepository.findOneBy({
+      userEmail,
+      bookId
+    });
+
+    if(hasBookByEmail){
+      await this.bookRepository.update(userEmail, reserveDto);
+    }
+
+    const response = await this.bookRepository.create(reserveDto);
+
+    const item = findBook.data;
+
+    return convertOneDataToDto(item, response);
+  }
+
+  async getReserveListByEmail(userEmail: string): Promise<GetBookDto[]> {
+    const user = await this.userRepository.findOneBy({ email: userEmail });
+    
+    if (!user) {
+      throw new BadRequestException(`User with  ${userEmail} not found.`);
+    }
+
+    const favorites = await this.bookRepository.findBy({
+      userEmail,
+      status: "reserved",
+    });
+
+    const books: GetBookDto[] = [];
+
+    for (const book of favorites) {
+      const bookDto = await this.getBookById(book.bookId);
+      books.push(bookDto);
+    }
+
+    return books;
+  }
 }

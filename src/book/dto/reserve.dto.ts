@@ -1,7 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsString, IsBoolean, IsOptional, IsEnum } from "class-validator";
 
-export class UpdateBookDto {
+export class ReserveBookDto {
   @ApiProperty()
   @IsString()
   bookId: string;
@@ -9,12 +9,6 @@ export class UpdateBookDto {
   @ApiProperty()
   @IsString()
   userEmail: string;
-
-  @ApiProperty()
-  @IsBoolean()
-  @IsOptional()
-  isFavorite?: boolean;
-
 
   @ApiProperty()
   @IsOptional()
