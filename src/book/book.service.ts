@@ -67,29 +67,6 @@ export class BookService implements IBookService {
     return responseToDto;
   }
 
-  async findBookByUserEmail(query: string, userEmail: string): Promise<GetBookDto[]> {
-    const response = await firstValueFrom(
-      this.httpService.get(`${this.baseUrl}?q=${query}`)
-    );
-
-    const items = response.data.items || [];
-
-    const ids = items.map((item: any) => item.id);
-
-    const existingBooks = await this.bookRepository.findBy({
-      userEmail,
-      bookId: In(ids),
-    });
-
-    const existingBooksMap = new Map(
-      existingBooks.map(b => [String(b.bookId), b])
-    );
-
-    const responseToDto: GetBookDto[] = convertDataToDto(items, existingBooksMap);
-
-    return responseToDto;
-  }
-
   async getBookById(bookId: string): Promise<GetBookDto> {
     let item;
 
