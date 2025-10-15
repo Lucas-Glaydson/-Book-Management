@@ -26,26 +26,6 @@ export class BookController {
     return this.bookService.getBookById(id);
   }
 
-  @Get()
-  @ApiQuery({
-    name: 'query',
-    type: String,
-    description: 'Termo de busca para os livros',
-    required: true,
-  })
-  @ApiQuery({
-    name: 'userEmail',
-    type: String,
-    description: 'E-mail do usuário para filtrar os livros associados',
-    required: true,
-  })
-  async findBookByUserEmail(
-    @Query('query') query: string,
-    @Query('userEmail') userEmail: string,
-  ) {
-    return this.bookService.findBookByUserEmail(query, userEmail);
-  }
-
   @UseGuards(JwtAuthGuard)
   @Patch('/favorite')
   async favoriteBook(@Body() favoriteDto: FavoriteBookDto){

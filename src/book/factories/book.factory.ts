@@ -3,7 +3,7 @@ import { Book } from "../model/book.model";
 
 export function convertDataToDto(
   items: any[],
-  existingBooksMap: Map<string, Book>
+  existingBooksMap: Map<string, Book> 
 ): GetBookDto[] {
   return items.map((item: any) => {
     const volumeInfo = item.volumeInfo || {};
