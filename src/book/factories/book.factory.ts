@@ -28,7 +28,9 @@ export function convertDataToDto(
       thumbnail: volumeInfo.imageLinks?.thumbnail,
       infoLink: volumeInfo.infoLink,
       previewLink: volumeInfo.previewLink,
-      book: email ? existingBooksMap.get(String(item.id)) : null,
+      book: email && existingBooksMap.has(String(item.id))
+        ? existingBooksMap.get(String(item.id))
+        : null,
     } as GetBookDto;
   });
 }
