@@ -1,8 +1,9 @@
 import { Body, Controller, Get, Param, Patch, Put, Query, UseGuards } from '@nestjs/common';
 import { BookService } from './book.service';
 import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
-import { UpdateBookDto } from './dto/update-book.dto';
 import { JwtAuthGuard } from 'src/auth/auth.guard';
+import { FavoriteBookDto } from './dto/favorite.dto';
+import { ReserveBookDto } from './dto/reserve.dto';
 
 @ApiBearerAuth('JWT-auth')
 @Controller('book')
@@ -27,8 +28,20 @@ export class BookController {
 
   @UseGuards(JwtAuthGuard)
   @Patch('/favorite')
-  async favoriteBook(@Body() book: UpdateBookDto){
-    return this.bookService.updateBook(book);
+  async favoriteBook(@Body() favoriteDto: FavoriteBookDto){
+    return this.bookService.favoriteBook(favoriteDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('/reserve')
+  async reserveBook(@Body() reserveDto: ReserveBookDto){
+    return this.bookService.favoriteBook(reserveDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('/reserve/:email')
+  async getReserveListByEmail(@Param('email') email: string){
+    return this.bookService.getReserveListByEmail(email);
   }
 
   @UseGuards(JwtAuthGuard)
