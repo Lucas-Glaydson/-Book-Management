@@ -67,6 +67,29 @@ export class BookService implements IBookService {
     return responseToDto;
   }
 
+  async findBookByUserEmail(query: string, userEmail: string): Promise<GetBookDto[]> {
+    const response = await firstValueFrom(
+      this.httpService.get(`${this.baseUrl}?q=${query}`)
+    );
+
+    const items = response.data.items || [];
+
+    const ids = items.map((item: any) => item.id);
+
+    const existingBooks = await this.bookRepository.findBy({
+      userEmail,
+      bookId: In(ids),
+    });
+
+    const existingBooksMap = new Map(
+      existingBooks.map(b => [String(b.bookId), b])
+    );
+
+    const responseToDto: GetBookDto[] = convertDataToDto(items, existingBooksMap);
+
+    return responseToDto;
+  }
+
   async getBookById(bookId: string): Promise<GetBookDto> {
     let item;
 
@@ -91,57 +114,61 @@ export class BookService implements IBookService {
   }
 
   async favoriteBook(favoriteDto: FavoriteBookDto): Promise<GetBookDto> {
-    const {bookId, userEmail} = favoriteDto;
+    const { bookId, userEmail } = favoriteDto;
 
     const findBook = await firstValueFrom(
       this.httpService.get(`${this.baseUrl}/${bookId}`)
     );
 
-    if(!findBook){
-      throw new NotFoundException("Book not found!")
+    if (!findBook) {
+      throw new NotFoundException("Book not found!");
     }
 
-    const hasBookByEmail = await this.bookRepository.findOneBy({
-      userEmail,
-      bookId
-    });
-
-    if(hasBookByEmail){
-      await this.bookRepository.update(userEmail, favoriteDto);
-    }
-
-    const response = await this.bookRepository.create(favoriteDto);
+    const hasBookByEmail = await this.bookRepository.findOneBy({ userEmail, bookId });
 
     const item = findBook.data;
+    let savedBook;
 
-    return convertOneDataToDto(item, response);
+    if (hasBookByEmail) {
+      savedBook = await this.bookRepository.save({
+        ...hasBookByEmail,
+        ...favoriteDto,
+      });
+    } else {
+      const newBook = this.bookRepository.create(favoriteDto);
+      savedBook = await this.bookRepository.save(newBook);
+    }
+
+    return convertOneDataToDto(item, savedBook);
   }
 
-   async reserveBook(reserveDto: ReserveBookDto): Promise<GetBookDto> {
-    const {bookId, userEmail} = reserveDto;
+  async reserveBook(reserveDto: ReserveBookDto): Promise<GetBookDto> {
+    const { bookId, userEmail } = reserveDto;
 
     const findBook = await firstValueFrom(
       this.httpService.get(`${this.baseUrl}/${bookId}`)
     );
 
-    if(!findBook){
-      throw new NotFoundException("Book not found!")
+    if (!findBook) {
+      throw new NotFoundException("Book not found!");
     }
 
-    const hasBookByEmail = await this.bookRepository.findOneBy({
-      userEmail,
-      bookId
-    });
-
-    if(hasBookByEmail){
-      await this.bookRepository.update(userEmail, reserveDto);
-    }
-
-    const response = await this.bookRepository.create(reserveDto);
+    const hasBookByEmail = await this.bookRepository.findOneBy({ userEmail, bookId });
 
     const item = findBook.data;
+    let savedBook;
 
-    return convertOneDataToDto(item, response);
+    if (hasBookByEmail) {
+      savedBook = await this.bookRepository.save({
+        ...hasBookByEmail,
+        ...reserveDto,
+      });
+    } else {
+      const newBook = this.bookRepository.create(reserveDto);
+      savedBook = await this.bookRepository.save(newBook);
+    }
+
+    return convertOneDataToDto(item, savedBook);
   }
 
   async getReserveListByEmail(userEmail: string): Promise<GetBookDto[]> {
