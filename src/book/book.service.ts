@@ -142,8 +142,7 @@ export class BookService implements IBookService {
     return convertOneDataToDto(item, savedBook);
   }
 
-
-   async reserveBook(reserveDto: ReserveBookDto): Promise<GetBookDto> {
+  async reserveBook(reserveDto: ReserveBookDto): Promise<GetBookDto> {
     const { bookId, userEmail } = reserveDto;
 
     const findBook = await firstValueFrom(
