@@ -26,6 +26,11 @@ export class BookController {
     return this.bookService.getBookById(id);
   }
 
+  @Get('/find/email')
+  async getBookByUserEmail(@Query('query') query: string, @Query('email') email: string){
+    return this.bookService.findBookByEamil(query, email);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Patch('/favorite')
   async favoriteBook(@Body() favoriteDto: FavoriteBookDto){
