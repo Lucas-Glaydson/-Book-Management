@@ -26,24 +26,18 @@ export class BookController {
     return this.bookService.getBookById(id);
   }
 
-  @Get()
+  @Get("email/:email")
   @ApiQuery({
     name: 'query',
     type: String,
     description: 'Termo de busca para os livros',
     required: true,
   })
-  @ApiQuery({
-    name: 'userEmail',
-    type: String,
-    description: 'E-mail do usuário para filtrar os livros associados',
-    required: true,
-  })
   async findBookByUserEmail(
     @Query('query') query: string,
-    @Query('userEmail') userEmail: string,
+    @Param('email') email: string,
   ) {
-    return this.bookService.findBookByUserEmail(query, userEmail);
+    return this.bookService.findBookByUserEmail(query, email);
   }
 
   @UseGuards(JwtAuthGuard)
